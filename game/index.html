@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velmora — Roads of the Glass Coast</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 16 16'%3E%3Cpath d='M8 1 L14 8 L8 15 L2 8 Z' fill='%23ffd98c'/%3E%3C/svg%3E">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#0b1622;
+    font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif; color:#fff8ea; }
+  #view { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; }
+  #view:active { cursor:grabbing; }
+  .panel { position:absolute; background:rgba(10,24,38,.78); border:2px solid rgba(255,214,140,.55);
+    border-radius:12px; padding:10px 14px; box-shadow:0 6px 22px rgba(0,0,0,.45); backdrop-filter:blur(3px); }
+  #brand { top:14px; left:14px; }
+  #brand h1 { font-size:26px; letter-spacing:3px; color:#ffd98c; text-shadow:0 2px 0 #7a4b12; }
+  #brand .sub { font-size:12px; letter-spacing:2px; color:#bfe3ff; text-transform:uppercase; }
+  #brand .where { margin-top:5px; font-size:14px; color:#fff3d6; }
+  #brand .where b { color:#8ef0c8; }
+  #quest { top:14px; right:14px; width:320px; }
+  #quest .tag { font-size:11px; letter-spacing:2px; color:#8ef0c8; text-transform:uppercase; }
+  #quest h2 { font-size:19px; margin:2px 0 4px; color:#ffd98c; }
+  #quest p { font-size:13.5px; line-height:1.45; color:#fdf6e3; }
+  #quest .dist { margin-top:6px; font-size:13px; color:#bfe3ff; }
+  #quest .bar { height:8px; background:rgba(255,255,255,.16); border-radius:5px; margin-top:7px; overflow:hidden; }
+  #quest .bar i { display:block; height:100%; background:linear-gradient(90deg,#37d99a,#ffd98c); width:0%; }
+  #compass { top:14px; left:50%; transform:translateX(-50%); width:380px; height:34px; padding:0; overflow:hidden; }
+  #compass canvas { width:100%; height:100%; display:block; }
+  #minimapWrap { right:14px; bottom:14px; padding:8px; text-align:center; }
+  #minimapWrap .cap { font-size:11px; letter-spacing:2px; color:#bfe3ff; margin-top:4px; text-transform:uppercase; }
+  #minimap { display:block; border-radius:8px; }
+  #status { left:14px; bottom:14px; font-size:13.5px; line-height:1.55; }
+  #status b { color:#ffd98c; }
+  #status .keys { color:#bfe3ff; font-size:12px; }
+  #prompt { left:50%; bottom:110px; transform:translateX(-50%); font-size:16px; display:none;
+    background:rgba(20,60,44,.88); border-color:#8ef0c8; }
+  #toast { left:50%; top:120px; transform:translateX(-50%); font-size:17px; display:none;
+    background:rgba(74,44,8,.9); border-color:#ffd98c; text-align:center; }
+  #bigmap { position:absolute; inset:0; display:none; background:rgba(6,16,28,.72); }
+  #bigmap canvas { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    border:3px solid rgba(255,214,140,.7); border-radius:14px; box-shadow:0 18px 60px rgba(0,0,0,.6); }
+  #start { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse at 50% 35%, rgba(20,60,90,.25), rgba(4,12,22,.78)); }
+  #start .card { text-align:center; max-width:640px; padding:34px 44px; }
+  #start h1 { font-size:56px; letter-spacing:8px; color:#ffd98c; text-shadow:0 4px 0 #7a4b12,0 10px 30px rgba(0,0,0,.6); }
+  #start h3 { letter-spacing:4px; color:#bfe3ff; font-weight:normal; margin:6px 0 16px; text-transform:uppercase; font-size:15px; }
+  #start p { font-size:16px; line-height:1.6; color:#fdf6e3; }
+  #start .go { margin-top:20px; display:inline-block; font-size:18px; padding:12px 30px; border-radius:10px;
+    background:linear-gradient(180deg,#ffb84d,#e07f1f); color:#2a1602; font-weight:bold; border:2px solid #ffe2ae;
+    cursor:pointer; box-shadow:0 8px 24px rgba(0,0,0,.5); }
+  #start .go:hover { filter:brightness(1.1); }
+  #vignette { position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 62%, rgba(4,10,18,.42) 100%); }
+</style>
+</head>
+<body>
+<canvas id="view" width="1280" height="720"></canvas>
+<div id="vignette"></div>
+
+<div class="panel" id="brand">
+  <h1>VELMORA</h1>
+  <div class="sub">Roads of the Glass Coast</div>
+  <div class="where"><b id="district">Port Sable</b> · <span id="clock">09:00</span> · <span id="weather">sea breeze</span></div>
+</div>
+
+<div class="panel" id="compass"><canvas id="compassCv" width="380" height="34"></canvas></div>
+
+<div class="panel" id="quest">
+  <div class="tag" id="questTag">Main quest 1 of 8</div>
+  <h2 id="questTitle">The Tide-Chart</h2>
+  <p id="questText">Talk to Mira the chart-keeper by the harbor crane.</p>
+  <div class="dist" id="questDist">◆ 42 m</div>
+  <div class="bar"><i id="questBar"></i></div>
+</div>
+
+<div class="panel" id="status">
+  <div>🪙 <b id="coins">0</b> shells &nbsp; ✦ <b id="shards">0</b>/12 tide-glass &nbsp; 🏁 <b id="speed">0</b> km/h</div>
+  <div class="keys">WASD move · mouse drag camera · Shift sprint · <b>E</b> talk / use · <b>F</b> ride trike · <b>M</b> map · <b>T</b> time</div>
+</div>
+
+<div class="panel" id="minimapWrap">
+  <canvas id="minimap" width="216" height="216"></canvas>
+  <div class="cap">Velmora · route to ◆</div>
+</div>
+
+<div class="panel" id="prompt"></div>
+<div class="panel" id="toast"></div>
+<div id="bigmap"><canvas id="bigmapCv" width="760" height="600"></canvas></div>
+
+<div id="start">
+  <div class="panel card">
+    <h1>VELMORA</h1>
+    <h3>Roads of the Glass Coast</h3>
+    <p>One small coast, six districts, and a festival that only starts when the
+       great signal-kite flies from Crown Spire. Walk the salt roads or ride the
+       sail-trike, follow the golden route, and carry the tide-chart home.</p>
+    <div class="go" id="startBtn">▶ &nbsp;Begin in Port Sable</div>
+    <p style="margin-top:14px;font-size:13px;color:#bfe3ff">WASD + mouse · E talk · F ride · M map · T time of day</p>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
