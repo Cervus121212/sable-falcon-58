@@ -1,6 +1,8 @@
 # Velmora — Roads of the Glass Coast
 
-[![make.fun](https://img.shields.io/badge/make.fun-open%20world%20bounty-ffb84d)](https://make.fun)
+[![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/Cervus121212/sable-falcon-58/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/Cervus121212/sable-falcon-58/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 
 An original open-world game in the browser: one small coast, six districts,
 and a festival that only starts when the great signal-kite flies from Crown
